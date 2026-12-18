@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fa">
+  <title>Takenlijst</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #20232a;
+      background: #f7f8fa;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 72px 20px;
+    }
+
+    main {
+      width: min(100%, 560px);
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #7c8492;
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 7vw, 42px);
+      font-weight: 680;
+      letter-spacing: -.045em;
+    }
+
+    .subtitle {
+      margin: 9px 0 30px;
+      color: #7c8492;
+      font-size: 15px;
+    }
+
+    #task-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      padding: 10px;
+    }
+
+    form {
+      display: flex;
+      gap: 10px;
+      padding: 8px;
+      border: 1px solid #e8eaf0;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 3px 12px rgb(26 35 50 / 4%);
+    }
+
+    #task-input {
+      width: 100%;
+      min-height: 40px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 15px;
+    }
+
+    input[type="text"]::placeholder { color: #a4aab5; }
+
+    .deadline-input-label {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 9px 10px 1px;
+      border-top: 1px solid #f0f1f5;
+      color: #626b79;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .optional-label {
+      color: #9299a5;
+      font-weight: 400;
+    }
+
+    .date-time-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .date-time-control input.dutch-date-input,
+    .date-time-control input.dutch-time-input,
+    #edit-deadline-time {
+      min-width: 0;
+      min-height: 44px;
+      padding: 9px 10px;
+      border: 1px solid #dfe3eb;
+      border-radius: 9px;
+      background: #fff;
+      color: #20232a;
+      font: inherit;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .date-time-control input.dutch-date-input { width: 132px; }
+    .date-time-control input.dutch-time-input,
+    #edit-deadline-time { width: 90px; }
+
+    .date-time-control input.dutch-date-input::placeholder,
+    .date-time-control input.dutch-time-input::placeholder,
+    #edit-deadline-time::placeholder { color: #9299a5; }
+
+    .date-time-control input.dutch-date-input:focus,
+    .date-time-control input.dutch-time-input:focus,
+    #edit-deadline-time:focus {
+      border-color: #7c89e6;
+      outline: 0;
+      box-shadow: 0 0 0 3px rgb(70 88 216 / 13%);
+    }
+
+    .date-picker-trigger {
+      display: grid;
+      width: 40px;
+      height: 44px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid #dfe3eb;
+      border-radius: 9px;
+      background: #fff;
+      color: #626b79;
+    }
+
+    .date-picker-trigger:hover {
+      border-color: #c9cef5;
+      background: #f7f8fc;
+      color: #4658d8;
+    }
+
+    .date-picker-trigger svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .add-button {
+      padding: 10px 17px;
+      border: 0;
+      border-radius: 9px;
+      background: #4658d8;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background .15s ease, transform .15s ease;
+    }
+
+    .add-button:hover { background: #3749c6; }
+    .add-button:active { transform: scale(.97); }
+
+    :focus-visible {
+      outline: 3px solid rgb(70 88 216 / 35%);
+      outline-offset: 3px;
+    }
+
+    form:focus-within { border-color: #b7bef4; }
+
+    .list-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 30px 2px 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: .02em;
+    }
+
+    .task-count {
+      color: #89909d;
+      font-size: 12px;
+    }
+
+    ul {
+      display: grid;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 60px;
+      padding: 12px 13px;
+      border: 1px solid #e9ebf0;
+      border-radius: 12px;
+      background: #fff;
+      animation: arrive .18s ease-out;
+    }
+
+    .task input {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      margin: 0;
+      accent-color: #4658d8;
+      cursor: pointer;
+    }
+
+    .task-text {
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .task-details {
+      display: grid;
+      flex: 1;
+      min-width: 0;
+      gap: 3px;
+    }
+
+    .task-actions {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .task-deadline {
+      color: #7c8492;
+      font-size: 12px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .task.is-done .task-text {
+      color: #9299a5;
+      text-decoration: line-through;
+    }
+
+    .delete-button {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #969daa;
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .delete-button:hover {
+      background: #fff0ef;
+      color: #d34b43;
+    }
+
+    .delete-button svg { width: 17px; height: 17px; }
+
+    .calendar-button {
+      padding: 8px 10px;
+      border: 1px solid #e8eaf0;
+      border-radius: 8px;
+      background: #fff;
+      color: #5360c5;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .calendar-button:hover {
+      border-color: #c9cef5;
+      background: #f7f7ff;
+    }
+
+    .edit-deadline-button {
+      padding: 8px 9px;
+      border: 1px solid #e8eaf0;
+      border-radius: 8px;
+      background: #fff;
+      color: #626b79;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .edit-deadline-button:hover {
+      border-color: #c9cef5;
+      background: #f7f8fc;
+      color: #4658d8;
+    }
+
+    dialog {
+      width: min(calc(100% - 32px), 400px);
+      padding: 24px;
+      border: 1px solid #e8eaf0;
+      border-radius: 16px;
+      color: inherit;
+      box-shadow: 0 16px 48px rgb(26 35 50 / 18%);
+    }
+
+    dialog::backdrop { background: rgb(24 29 42 / 38%); }
+
+    #calendar-form,
+    #deadline-form {
+      display: block;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    dialog h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      letter-spacing: -.02em;
+    }
+
+    .dialog-description {
+      margin: 0 0 20px;
+      color: #7c8492;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .date-time-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .date-time-fields label {
+      display: grid;
+      gap: 8px;
+      color: #596170;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .deadline-dialog-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #596170;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .date-time-fields .dutch-date-input {
+      width: 100%;
+    }
+
+    .date-time-fields .dutch-time-input {
+      width: 100%;
+    }
+
+    .date-time-fields .date-time-control .dutch-date-input {
+      width: calc(100% - 46px);
+    }
+
+    .date-time-fields .date-time-control {
+      width: 100%;
+    }
+
+    .date-picker-trigger.in-field {
+      width: 40px;
+    }
+
+    .calendar-preview {
+      margin: 16px 0 0;
+      padding: 12px 14px;
+      border: 1px solid #e8eaf0;
+      border-radius: 10px;
+      background: #f7f8fc;
+    }
+
+    .calendar-preview-label {
+      display: block;
+      margin-bottom: 4px;
+      color: #818998;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    #calendar-preview-value {
+      color: #303746;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-top: 22px;
+    }
+
+    .dialog-actions button {
+      padding: 9px 13px;
+      border: 1px solid #e1e4eb;
+      border-radius: 8px;
+      background: #fff;
+      color: #4d5562;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .dialog-actions .add-button {
+      border-color: #4658d8;
+      background: #4658d8;
+      color: #fff;
+    }
+
+    #date-picker-dialog {
+      width: min(calc(100% - 32px), 340px);
+      padding: 20px;
+    }
+
+    .date-picker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .date-picker-header h2 {
+      font-size: 16px;
+    }
+
+    .month-button {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid #e5e7ee;
+      border-radius: 9px;
+      background: #fff;
+      color: #505968;
+      font-size: 18px;
+    }
+
+    .month-button:hover {
+      background: #f7f8fc;
+      color: #4658d8;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .calendar-weekday {
+      padding: 5px 0;
+      color: #818998;
+      font-size: 11px;
+      font-weight: 650;
+      text-align: center;
+    }
+
+    .calendar-day {
+      display: grid;
+      min-height: 36px;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #303746;
+      font-size: 13px;
+    }
+
+    .calendar-day:hover { background: #eef0ff; }
+
+    .calendar-day.is-selected {
+      background: #4658d8;
+      color: #fff;
+      font-weight: 650;
+    }
+
+    .calendar-day.is-today:not(.is-selected) {
+      box-shadow: inset 0 0 0 1px #aab2ee;
+    }
+
+    .date-picker-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #eef0f4;
+    }
+
+    .date-picker-footer button {
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #5360c5;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .date-picker-footer button:hover { background: #f2f3fc; }
+
+    .empty-state {
+      padding: 30px 16px;
+      border: 1px dashed #dfe2e9;
+      border-radius: 12px;
+      color: #89909d;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 48px 18px; }
+      .subtitle { margin-bottom: 24px; }
+      .deadline-input-label {
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+      .deadline-input-label .date-time-control { width: 100%; }
+      .deadline-input-label .dutch-date-input {
+        width: auto;
+        flex: 1;
+      }
+      .deadline-input-label .dutch-time-input { width: 76px; }
+      .task {
+        display: grid;
+        grid-template-columns: 18px minmax(0, 1fr);
+        grid-template-areas:
+          "check details"
+          "check actions";
+        align-items: start;
+        gap: 7px 12px;
+      }
+      .task > input[type="checkbox"] {
+        grid-area: check;
+        margin-top: 3px;
+      }
+      .task-details { grid-area: details; }
+      .task-actions {
+        grid-area: actions;
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Meer overzicht</p>
+    <h1>Mijn taken</h1>
+    <p class="subtitle">Ruimte voor wat vandaag belangrijk is.</p>
+
+    <form id="task-form">
+      <input id="task-input" type="text" placeholder="Voeg een taak toe..." maxlength="200" autocomplete="off" aria-label="Nieuwe taak">
+      <button class="add-button" type="submit">Taak toevoegen</button>
+      <div class="deadline-input-label">
+        <span>Deadline <span class="optional-label">(optioneel)</span></span>
+        <div class="date-time-control">
+          <input id="deadline-date" class="dutch-date-input" type="text" inputmode="numeric" placeholder="dd-mm-jjjj" maxlength="10" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" aria-label="Deadlinedatum, dag-maand-jaar" autocomplete="off">
+          <button class="date-picker-trigger" type="button" data-date-picker="deadline-date" aria-label="Kies deadlinedatum">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+          </button>
+          <input id="deadline-time" class="dutch-time-input" type="text" inputmode="numeric" placeholder="uu:mm" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" aria-label="Deadlinetijd, 24-uursnotatie" autocomplete="off">
+        </div>
+      </div>
+    </form>
+
+    <section aria-labelledby="list-title">
+      <div class="list-heading">
+        <h2 id="list-title">MIJN TAKEN</h2>
+        <span class="task-count" id="task-count" aria-live="polite"></span>
+      </div>
+      <ul id="task-list"></ul>
+      <div class="empty-state" id="empty-state">Je lijst is nog leeg. Voeg een taak toe om te beginnen.</div>
+    </section>
+
+    <dialog id="calendar-dialog" aria-labelledby="calendar-title">
+      <form id="calendar-form">
+        <h2 id="calendar-title">Zet in Outlook</h2>
+        <p class="dialog-description">Kies wanneer je deze taak wilt plannen. Je downloadt een agenda-item dat je in Outlook kunt openen.</p>
+        <div class="date-time-fields">
+          <label>
+            Datum
+            <span class="date-time-control">
+              <input id="calendar-date" class="dutch-date-input" type="text" inputmode="numeric" placeholder="dd-mm-jjjj" maxlength="10" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" aria-label="Datum, dag-maand-jaar" autocomplete="off" required>
+              <button class="date-picker-trigger in-field" type="button" data-date-picker="calendar-date" aria-label="Kies datum">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+              </button>
+            </span>
+          </label>
+          <label>
+            Tijd
+            <input id="calendar-time" class="dutch-time-input" type="text" inputmode="numeric" placeholder="uu:mm" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" aria-label="Tijd, 24-uursnotatie" autocomplete="off" required>
+          </label>
+        </div>
+        <p class="calendar-preview" aria-live="polite">
+          <span class="calendar-preview-label">Gekozen datum en tijd</span>
+          <output id="calendar-preview-value"></output>
+        </p>
+        <div class="dialog-actions">
+          <button id="calendar-cancel" type="button">Annuleren</button>
+          <button class="add-button" type="submit">Download agenda-item</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="deadline-dialog" aria-labelledby="deadline-dialog-title">
+      <form id="deadline-form">
+        <h2 id="deadline-dialog-title">Deadline toevoegen</h2>
+        <p class="dialog-description">Kies een datum en tijd voor deze taak. De deadline blijft zichtbaar in je takenlijst.</p>
+        <label class="deadline-dialog-label">
+          Datum
+          <span class="date-time-control">
+            <input id="edit-deadline-date" class="dutch-date-input" type="text" inputmode="numeric" placeholder="dd-mm-jjjj" maxlength="10" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" aria-label="Deadlinedatum, dag-maand-jaar" autocomplete="off" required>
+            <button class="date-picker-trigger" type="button" data-date-picker="edit-deadline-date" aria-label="Kies deadlinedatum">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+            </button>
+          </span>
+        </label>
+        <label class="deadline-dialog-label" for="edit-deadline-time">Tijd (24-uursnotatie)</label>
+        <input id="edit-deadline-time" class="dutch-time-input" type="text" inputmode="numeric" placeholder="uu:mm" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" aria-label="Deadlinetijd, 24-uursnotatie" autocomplete="off" required>
+        <p class="calendar-preview" aria-live="polite">
+          <span class="calendar-preview-label">Gekozen deadline</span>
+          <output id="deadline-preview-value"></output>
+        </p>
+        <div class="dialog-actions">
+          <button id="remove-deadline" type="button" hidden>Verwijder deadline</button>
+          <button id="deadline-cancel" type="button">Annuleren</button>
+          <button class="add-button" type="submit">Opslaan</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="date-picker-dialog" aria-labelledby="date-picker-title">
+      <div class="date-picker-header">
+        <button id="previous-month" class="month-button" type="button" aria-label="Vorige maand">‹</button>
+        <h2 id="date-picker-title"></h2>
+        <button id="next-month" class="month-button" type="button" aria-label="Volgende maand">›</button>
+      </div>
+      <div class="calendar-grid" id="calendar-weekdays" aria-hidden="true"></div>
+      <div class="calendar-grid" id="calendar-days"></div>
+      <div class="date-picker-footer">
+        <button id="choose-today" type="button">Vandaag</button>
+        <button id="close-date-picker" type="button">Annuleren</button>
+      </div>
+    </dialog>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "things-to-do-tasks";
+    const form = document.querySelector("#task-form");
+    const input = document.querySelector("#task-input");
+    const deadlineDateInput = document.querySelector("#deadline-date");
+    const deadlineTimeInput = document.querySelector("#deadline-time");
+    const list = document.querySelector("#task-list");
+    const count = document.querySelector("#task-count");
+    const emptyState = document.querySelector("#empty-state");
+    const calendarDialog = document.querySelector("#calendar-dialog");
+    const calendarForm = document.querySelector("#calendar-form");
+    const calendarDate = document.querySelector("#calendar-date");
+    const calendarTime = document.querySelector("#calendar-time");
+    const calendarPreview = document.querySelector("#calendar-preview-value");
+    const deadlineDialog = document.querySelector("#deadline-dialog");
+    const deadlineForm = document.querySelector("#deadline-form");
+    const deadlineDialogTitle = document.querySelector("#deadline-dialog-title");
+    const editDeadlineDateInput = document.querySelector("#edit-deadline-date");
+    const editDeadlineTimeInput = document.querySelector("#edit-deadline-time");
+    const deadlinePreview = document.querySelector("#deadline-preview-value");
+    const removeDeadlineButton = document.querySelector("#remove-deadline");
+    const datePickerDialog = document.querySelector("#date-picker-dialog");
+    const datePickerTitle = document.querySelector("#date-picker-title");
+    const calendarWeekdays = document.querySelector("#calendar-weekdays");
+    const calendarDays = document.querySelector("#calendar-days");
+    let calendarTask = null;
+    let deadlineTask = null;
+    let activeDateInput = null;
+    let visibleCalendarMonth = new Date();
+
+    function loadTasks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(saved)
+          ? saved.filter(task =>
+              task &&
+              typeof task.id === "string" &&
+              typeof task.text === "string" &&
+              typeof task.done === "boolean" &&
+              (task.deadline === undefined ||
+                task.deadline === null ||
+                (typeof task.deadline === "string" && !Number.isNaN(Date.parse(task.deadline))))
+            )
+          : [];
+      } catch (error) {
+        console.error("Opgeslagen taken konden niet worden geladen.", error);
+        return [];
+      }
+    }
+
+    let tasks = loadTasks();
+
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      } catch (error) {
+        console.error("Taken konden niet in deze browser worden opgeslagen.", error);
+      }
+    }
+
+    function toLocalDateTimeValue(date) {
+      const pad = value => String(value).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function formatDutchDateInput(date) {
+      const pad = value => String(value).padStart(2, "0");
+      return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()}`;
+    }
+
+    function formatDutchTimeInput(date) {
+      const pad = value => String(value).padStart(2, "0");
+      return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function parseDutchDate(value) {
+      const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
+      if (!match) return null;
+
+      const day = Number(match[1]);
+      const month = Number(match[2]);
+      const year = Number(match[3]);
+      if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+
+      const date = new Date(0);
+      date.setFullYear(year, month - 1, day);
+      date.setHours(0, 0, 0, 0);
+      return date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day
+        ? date
+        : null;
+    }
+
+    function parseDutchTime(value) {
+      const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+      return match
+        ? { hours: Number(match[1]), minutes: Number(match[2]) }
+        : null;
+    }
+
+    function normalizeDutchDateInput(input) {
+      const digits = input.value.replace(/\D/g, "").slice(0, 8);
+      if (digits.length > 4) {
+        input.value = `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
+      } else if (digits.length > 2) {
+        input.value = `${digits.slice(0, 2)}-${digits.slice(2)}`;
+      } else {
+        input.value = digits;
+      }
+    }
+
+    function normalizeDutchTimeInput(input) {
+      const digits = input.value.replace(/\D/g, "").slice(0, 4);
+      input.value = digits.length > 2
+        ? `${digits.slice(0, 2)}:${digits.slice(2)}`
+        : digits;
+    }
+
+    function validateDutchDateTime(dateInput, timeInput, required) {
+      dateInput.setCustomValidity("");
+      timeInput.setCustomValidity("");
+
+      const dateValue = dateInput.value.trim();
+      const timeValue = timeInput.value.trim();
+      const date = parseDutchDate(dateValue);
+      const time = parseDutchTime(timeValue);
+
+      if (required && !dateValue) {
+        dateInput.setCustomValidity("Vul een datum in als dd-mm-jjjj.");
+      } else if (dateValue && !date) {
+        dateInput.setCustomValidity("Gebruik de datumnotatie dd-mm-jjjj.");
+      }
+
+      if (required && !timeValue) {
+        timeInput.setCustomValidity("Vul een tijd in als uu:mm.");
+      } else if (timeValue && !time) {
+        timeInput.setCustomValidity("Gebruik de 24-uursnotatie uu:mm.");
+      }
+
+      if (Boolean(dateValue) !== Boolean(timeValue)) {
+        if (!dateValue) dateInput.setCustomValidity("Vul ook de datum in.");
+        if (!timeValue) timeInput.setCustomValidity("Vul ook de tijd in.");
+      }
+
+      return dateInput.checkValidity() && timeInput.checkValidity();
+    }
+
+    function getDutchDateTime(dateInput, timeInput) {
+      const date = parseDutchDate(dateInput.value.trim());
+      const time = parseDutchTime(timeInput.value.trim());
+      if (!date || !time) return null;
+
+      date.setHours(time.hours, time.minutes, 0, 0);
+      return date;
+    }
+
+    function escapeCalendarText(value) {
+      return value
+        .replace(/\\/g, "\\\\")
+        .replace(/\r?\n/g, "\\n")
+        .replace(/,/g, "\\,")
+        .replace(/;/g, "\\;");
+    }
+
+    function foldCalendarLine(line) {
+      const encoder = new TextEncoder();
+      let folded = "";
+      let byteLength = 0;
+
+      for (const character of line) {
+        const characterLength = encoder.encode(character).length;
+        if (byteLength + characterLength > 75) {
+          folded += "\r\n ";
+          byteLength = 1;
+        }
+        folded += character;
+        byteLength += characterLength;
+      }
+
+      return folded;
+    }
+
+    function formatCalendarDate(date) {
+      return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+    }
+
+    function formatDutchDateTime(date) {
+      return new Intl.DateTimeFormat("nl-NL", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      }).format(date);
+    }
+
+    function updateCalendarPreview() {
+      validateDutchDateTime(calendarDate, calendarTime, false);
+      const start = getDutchDateTime(calendarDate, calendarTime);
+      calendarPreview.textContent = start
+        ? formatDutchDateTime(start)
+        : "Vul een datum in als dd-mm-jjjj en een tijd als uu:mm";
+    }
+
+    function updateDeadlinePreview() {
+      validateDutchDateTime(editDeadlineDateInput, editDeadlineTimeInput, false);
+      const deadline = getDutchDateTime(editDeadlineDateInput, editDeadlineTimeInput);
+      deadlinePreview.textContent = deadline
+        ? formatDutchDateTime(deadline)
+        : "Vul een datum in als dd-mm-jjjj en een tijd als uu:mm";
+    }
+
+    function renderDatePicker() {
+      datePickerTitle.textContent = new Intl.DateTimeFormat("nl-NL", {
+        month: "long",
+        year: "numeric"
+      }).format(visibleCalendarMonth);
+
+      const weekdays = ["ma", "di", "wo", "do", "vr", "za", "zo"];
+      calendarWeekdays.replaceChildren(...weekdays.map(day => {
+        const label = document.createElement("span");
+        label.className = "calendar-weekday";
+        label.textContent = day;
+        return label;
+      }));
+
+      const year = visibleCalendarMonth.getFullYear();
+      const month = visibleCalendarMonth.getMonth();
+      const firstDayOffset = (new Date(year, month, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const selectedDate = activeDateInput ? parseDutchDate(activeDateInput.value.trim()) : null;
+      const today = new Date();
+      const cells = [];
+
+      for (let index = 0; index < firstDayOffset; index += 1) {
+        cells.push(document.createElement("span"));
+      }
+
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const date = new Date(year, month, day);
+        const button = document.createElement("button");
+        button.className = "calendar-day";
+        button.type = "button";
+        button.textContent = String(day);
+        button.setAttribute("aria-label", new Intl.DateTimeFormat("nl-NL", {
+          dateStyle: "full"
+        }).format(date));
+
+        if (selectedDate &&
+            selectedDate.getFullYear() === year &&
+            selectedDate.getMonth() === month &&
+            selectedDate.getDate() === day) {
+          button.classList.add("is-selected");
+          button.setAttribute("aria-pressed", "true");
+        }
+
+        if (today.getFullYear() === year &&
+            today.getMonth() === month &&
+            today.getDate() === day) {
+          button.classList.add("is-today");
+        }
+
+        button.addEventListener("click", () => selectCalendarDate(date));
+        cells.push(button);
+      }
+
+      calendarDays.replaceChildren(...cells);
+    }
+
+    function selectCalendarDate(date) {
+      if (!activeDateInput) return;
+
+      const selectedInput = activeDateInput;
+      selectedInput.value = formatDutchDateInput(date);
+      selectedInput.dispatchEvent(new Event("input", { bubbles: true }));
+      datePickerDialog.close();
+      selectedInput.focus();
+      activeDateInput = null;
+    }
+
+    function openDatePicker(inputElement) {
+      activeDateInput = inputElement;
+      const selectedDate = parseDutchDate(inputElement.value.trim());
+      visibleCalendarMonth = selectedDate || new Date();
+      visibleCalendarMonth = new Date(
+        visibleCalendarMonth.getFullYear(),
+        visibleCalendarMonth.getMonth(),
+        1
+      );
+      renderDatePicker();
+      datePickerDialog.showModal();
+    }
+
+    function downloadCalendarEvent(task, start) {
+      const end = new Date(start.getTime() + 30 * 60 * 1000);
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Things to do//Outlook Calendar//EN",
+        "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT",
+        `UID:${task.id}@things-to-do.local`,
+        `DTSTAMP:${formatCalendarDate(new Date())}`,
+        `DTSTART:${formatCalendarDate(start)}`,
+        `DTEND:${formatCalendarDate(end)}`,
+        `SUMMARY:${escapeCalendarText(task.text)}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ];
+      const calendar = lines.map(foldCalendarLine).join("\r\n") + "\r\n";
+      const file = new Blob([calendar], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      const safeName = task.text.replace(/[<>:"/\\|?*]/g, "-").trim().slice(0, 60) || "task";
+      link.href = url;
+      link.download = `${safeName}.ics`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderTasks() {
+      list.replaceChildren();
+      emptyState.hidden = tasks.length > 0;
+      const remaining = tasks.filter(task => !task.done).length;
+      count.textContent = `${remaining} ${remaining === 1 ? "taak" : "taken"} open`;
+
+      const sortedTasks = [...tasks].sort((first, second) => {
+        const firstDeadline = first.deadline ? Date.parse(first.deadline) : Infinity;
+        const secondDeadline = second.deadline ? Date.parse(second.deadline) : Infinity;
+        return firstDeadline === secondDeadline ? 0 : firstDeadline - secondDeadline;
+      });
+
+      for (const task of sortedTasks) {
+        const item = document.createElement("li");
+        item.className = `task${task.done ? " is-done" : ""}`;
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.done;
+        checkbox.setAttribute("aria-label", `Markeer "${task.text}" als ${task.done ? "niet voltooid" : "voltooid"}`);
+        checkbox.addEventListener("change", () => {
+          task.done = checkbox.checked;
+          saveTasks();
+          renderTasks();
+        });
+
+        const text = document.createElement("span");
+        text.className = "task-text";
+        text.textContent = task.text;
+
+        const details = document.createElement("div");
+        details.className = "task-details";
+        details.append(text);
+
+        const deadline = document.createElement("span");
+        deadline.className = "task-deadline";
+        if (task.deadline) {
+          deadline.textContent = `Deadline: ${formatDutchDateTime(new Date(task.deadline))}`;
+        } else {
+          deadline.textContent = "Geen deadline";
+        }
+        details.append(deadline);
+
+        const editDeadlineButton = document.createElement("button");
+        editDeadlineButton.className = "edit-deadline-button";
+        editDeadlineButton.type = "button";
+        editDeadlineButton.textContent = task.deadline ? "Bewerk" : "Deadline +";
+        editDeadlineButton.title = task.deadline ? "Deadline bewerken" : "Deadline toevoegen";
+        editDeadlineButton.setAttribute(
+          "aria-label",
+          task.deadline
+            ? `Bewerk deadline voor "${task.text}"`
+            : `Voeg deadline toe voor "${task.text}"`
+        );
+        editDeadlineButton.addEventListener("click", () => {
+          deadlineTask = task;
+          deadlineDialogTitle.textContent = task.deadline ? "Deadline wijzigen" : "Deadline toevoegen";
+          const currentDeadline = task.deadline ? new Date(task.deadline) : null;
+          editDeadlineDateInput.value = currentDeadline ? formatDutchDateInput(currentDeadline) : "";
+          editDeadlineTimeInput.value = currentDeadline ? formatDutchTimeInput(currentDeadline) : "";
+          removeDeadlineButton.hidden = !task.deadline;
+          updateDeadlinePreview();
+          deadlineDialog.showModal();
+        });
+
+        const calendarButton = document.createElement("button");
+        calendarButton.className = "calendar-button";
+        calendarButton.type = "button";
+        calendarButton.textContent = "Outlook";
+        calendarButton.setAttribute("aria-label", `Voeg "${task.text}" toe aan Outlook`);
+        calendarButton.addEventListener("click", () => {
+          calendarTask = task;
+          const suggestedTime = task.deadline ? new Date(task.deadline) : new Date();
+          if (!task.deadline) {
+            suggestedTime.setMinutes(suggestedTime.getMinutes() + 60);
+            suggestedTime.setMinutes(Math.ceil(suggestedTime.getMinutes() / 30) * 30, 0, 0);
+          }
+          calendarDate.value = formatDutchDateInput(suggestedTime);
+          calendarTime.value = formatDutchTimeInput(suggestedTime);
+          updateCalendarPreview();
+          calendarDialog.showModal();
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.type = "button";
+        deleteButton.setAttribute("aria-label", `Verwijder "${task.text}"`);
+        deleteButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg>';
+        deleteButton.addEventListener("click", () => {
+          tasks = tasks.filter(item => item.id !== task.id);
+          saveTasks();
+          renderTasks();
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+        actions.append(editDeadlineButton, calendarButton, deleteButton);
+
+        item.append(checkbox, details, actions);
+        list.append(item);
+      }
+    }
+
+    for (const dateInput of [deadlineDateInput, calendarDate, editDeadlineDateInput]) {
+      dateInput.addEventListener("input", () => {
+        normalizeDutchDateInput(dateInput);
+        validateDutchDateTime(
+          dateInput,
+          dateInput === deadlineDateInput ? deadlineTimeInput :
+            dateInput === calendarDate ? calendarTime : editDeadlineTimeInput,
+          false
+        );
+        if (dateInput === calendarDate) updateCalendarPreview();
+        if (dateInput === editDeadlineDateInput) updateDeadlinePreview();
+      });
+    }
+
+    for (const timeInput of [deadlineTimeInput, calendarTime, editDeadlineTimeInput]) {
+      timeInput.addEventListener("input", () => {
+        normalizeDutchTimeInput(timeInput);
+        const dateInput = timeInput === deadlineTimeInput ? deadlineDateInput :
+          timeInput === calendarTime ? calendarDate : editDeadlineDateInput;
+        validateDutchDateTime(dateInput, timeInput, false);
+        if (timeInput === calendarTime) updateCalendarPreview();
+        if (timeInput === editDeadlineTimeInput) updateDeadlinePreview();
+      });
+    }
+
+    document.querySelectorAll("[data-date-picker]").forEach(button => {
+      button.addEventListener("click", () => {
+        openDatePicker(document.getElementById(button.dataset.datePicker));
+      });
+    });
+
+    document.querySelector("#previous-month").addEventListener("click", () => {
+      visibleCalendarMonth.setMonth(visibleCalendarMonth.getMonth() - 1);
+      renderDatePicker();
+    });
+
+    document.querySelector("#next-month").addEventListener("click", () => {
+      visibleCalendarMonth.setMonth(visibleCalendarMonth.getMonth() + 1);
+      renderDatePicker();
+    });
+
+    document.querySelector("#choose-today").addEventListener("click", () => {
+      selectCalendarDate(new Date());
+    });
+
+    document.querySelector("#close-date-picker").addEventListener("click", () => {
+      datePickerDialog.close();
+      activeDateInput = null;
+    });
+
+    document.querySelector("#calendar-cancel").addEventListener("click", () => {
+      calendarDialog.close();
+    });
+
+    document.querySelector("#deadline-cancel").addEventListener("click", () => {
+      deadlineDialog.close();
+      deadlineTask = null;
+    });
+
+    removeDeadlineButton.addEventListener("click", () => {
+      if (!deadlineTask) return;
+
+      deadlineTask.deadline = null;
+      saveTasks();
+      renderTasks();
+      deadlineDialog.close();
+      deadlineTask = null;
+    });
+
+    deadlineForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!deadlineTask ||
+          !validateDutchDateTime(editDeadlineDateInput, editDeadlineTimeInput, true) ||
+          !deadlineForm.reportValidity()) {
+        deadlineForm.reportValidity();
+        return;
+      }
+
+      const deadline = getDutchDateTime(editDeadlineDateInput, editDeadlineTimeInput);
+      if (!deadline) return;
+
+      deadlineTask.deadline = toLocalDateTimeValue(deadline);
+      saveTasks();
+      renderTasks();
+      deadlineDialog.close();
+      deadlineTask = null;
+    });
+
+    calendarForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!calendarTask ||
+          !validateDutchDateTime(calendarDate, calendarTime, true) ||
+          !calendarForm.reportValidity()) {
+        calendarForm.reportValidity();
+        return;
+      }
+
+      const start = getDutchDateTime(calendarDate, calendarTime);
+      if (!start) return;
+
+      downloadCalendarEvent(calendarTask, start);
+      calendarDialog.close();
+      calendarTask = null;
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) {
+        input.focus();
+        return;
+      }
+
+      if (!validateDutchDateTime(deadlineDateInput, deadlineTimeInput, false)) {
+        form.reportValidity();
+        return;
+      }
+
+      const deadline = getDutchDateTime(deadlineDateInput, deadlineTimeInput);
+      tasks.push({
+        id: crypto.randomUUID(),
+        text,
+        done: false,
+        deadline: deadline ? toLocalDateTimeValue(deadline) : null
+      });
+      saveTasks();
+      renderTasks();
+      form.reset();
+      input.focus();
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
